@@ -36,3 +36,10 @@ function cut(dc as Graphics.Dc, text as String, font as Graphics.FontDefinition,
     }
     return out;
 }
+
+// One line centred at percentY of the height, cut to percentWidth of the width.
+function drawLine(dc as Graphics.Dc, percentY as Number, text as String, font as Graphics.FontDefinition, percentWidth as Number) as Void {
+    dc.drawText(dc.getWidth() / 2, dc.getHeight() * percentY / 100, font,
+        cut(dc, text, font, dc.getWidth() * percentWidth / 100),
+        Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+}

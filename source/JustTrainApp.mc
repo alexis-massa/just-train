@@ -10,7 +10,13 @@ class JustTrainApp extends Application.AppBase {
 
     // Save rather than lose a workout if the app is closed mid-run.
     function onStop(state as Dictionary?) as Void {
-        $.endSession(true);
+        var r = $.run;
+        // Nothing logged: no result, so the workout can still be done.
+        if (r != null && !r.done && r.runner.log().size() > 0) {
+            r.save(null);
+        } else {
+            $.endSession(true);
+        }
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {

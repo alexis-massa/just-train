@@ -27,6 +27,16 @@ module Api {
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
         }, request.method(:onResponse));
     }
+
+    function postResult(s as Dictionary, id as String, result as Dictionary, request as ResultRequest) as Void {
+        Communications.makeWebRequest((s["server"] as String) + "/workout/" + Result.encodeSegment(id) + "/result",
+            result as Dictionary<Object, Object>, {
+                :method => Communications.HTTP_REQUEST_METHOD_POST,
+                :headers => { "Authorization" => "Bearer " + (s["token"] as String), "Accept" => "application/json",
+                              "Content-Type" => Communications.REQUEST_CONTENT_TYPE_JSON },
+                :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+            }, request.method(:onResponse));
+    }
 }
 
 // makeWebRequest needs a method of an object, not of a module.
