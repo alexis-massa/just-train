@@ -97,7 +97,7 @@ monkeydo bin/just-train.prg venu
 
 Releases: publish a GitHub release and the `Release` workflow attaches `just-train.prg` to it.
 
-Install on a real watch: copy `bin/just-train.prg` to `GARMIN/APPS` on the watch (see the [README](../README.md#install)).
+Install on a real watch: copy `bin/just-train.prg` to `GARMIN/APPS` on the watch.
 
 ## Settings while developing
 
@@ -129,7 +129,7 @@ and **do not commit them**.
 | `source/Format.mc` | Small text helpers (`formatDuration`, `setText`, `cut`, `drawLine`) |
 | `source/Workout.mc` | Parses and checks a workout from the server |
 | `resources/settings/` | The `server` and `token` settings |
-| `tests/Tests.mc` | Unit tests (`(:test)` functions, stripped from release builds) |
+| `tests/` | Unit tests (`(:test)` functions, stripped from release builds) |
 | `docs/FORMAT.md` | The workout and result format: the contract with servers |
 
 ## Conventions

@@ -7,15 +7,15 @@ module Ready {
     // The saved copy, if it is still valid.
     function copy() as Dictionary? {
         var data = Application.Storage.getValue(Keys.WORKOUT) as Dictionary?;
-        return Workout.parse(data)[:ok] ? data : null;
+        return Workout.problem(data) == null ? data : null;
     }
 
     // The screen for a server answer; keeps the saved copy up to date.
     function answer(code as Number, data as Dictionary?) as Dictionary {
         if (code == 200) {
-            var parsed = Workout.parse(data);
-            if (!(parsed[:ok] as Boolean)) {
-                return { :message => "Invalid workout: " + parsed[:error] };
+            var problem = Workout.problem(data);
+            if (problem != null) {
+                return { :message => problem };
             }
             try {
                 Application.Storage.setValue(Keys.WORKOUT, data as Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
@@ -41,10 +41,10 @@ module Ready {
 
     // Distinct name + detail among the work steps.
     function exercises(w as Dictionary) as Number {
-        var steps = w["steps"] as Array<Dictionary>;
+        var steps = Workout.steps(w);
         var seen = {} as Dictionary<String, Boolean>;
         for (var i = 0; i < steps.size(); i++) {
-            if ("work".equals(steps[i]["kind"] as Object?)) {
+            if (Workout.isWork(steps[i])) {
                 seen[(steps[i]["name"] as String) + "\n" + (steps[i]["detail"] as String?)] = true;
             }
         }
@@ -58,9 +58,9 @@ module Ready {
 
     // Empty when the workout is only rests.
     function firstExercise(w as Dictionary) as String {
-        var steps = w["steps"] as Array<Dictionary>;
+        var steps = Workout.steps(w);
         for (var i = 0; i < steps.size(); i++) {
-            if ("work".equals(steps[i]["kind"] as Object?)) {
+            if (Workout.isWork(steps[i])) {
                 return steps[i]["name"] as String;
             }
         }

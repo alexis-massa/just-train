@@ -51,10 +51,12 @@ class ReadyView extends WatchUi.View {
 
     function onWorkout(code as Number, data as Dictionary?) as Void {
         _syncing = false;
-        _screen = Ready.answer(code, data);
         if (_again) {
+            // Asked before the run: it may bring back the workout just done.
             _again = false;
             fetch();
+        } else {
+            _screen = Ready.answer(code, data);
         }
         WatchUi.requestUpdate();
     }
@@ -89,7 +91,7 @@ class ReadyView extends WatchUi.View {
         var w = workout();
         var offline = w != null && _screen[:offline] as Boolean;
         var top = _notice != null ? _notice : (offline ? "Offline · saved copy" : null);
-        var waiting = Pending.list().size();
+        var waiting = Pending.queue().size();
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         if (top != null) {
             drawFitted(dc, 14, top, Graphics.FONT_XTINY, 60);
