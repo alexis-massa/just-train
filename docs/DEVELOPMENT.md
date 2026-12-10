@@ -116,6 +116,7 @@ and **do not commit them**.
 | `source/JustTrainApp.mc` | App entry |
 | `source/ReadyView.mc` | First screen (placeholder until the fetch issue) |
 | `source/Format.mc` | Small text helpers (`formatDuration`) |
+| `source/Workout.mc` | Parses and checks a workout from the server |
 | `resources/settings/` | The `server` and `token` settings |
 | `tests/Tests.mc` | Unit tests (`(:test)` functions, stripped from release builds) |
 | `docs/FORMAT.md` | The workout and result format: the contract with servers |
