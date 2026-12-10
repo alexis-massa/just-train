@@ -9,7 +9,7 @@ module Result {
         var done = [] as Array<Dictionary>;
         for (var i = 0; i < steps.size(); i++) {
             var ref = steps[i]["ref"] as String?;
-            if (!"work".equals(steps[i]["kind"] as Object?) || !log.hasKey(ref)) {
+            if (!Workout.isWork(steps[i]) || !log.hasKey(ref)) {
                 continue;
             }
             var entry = log[ref] as Dictionary;

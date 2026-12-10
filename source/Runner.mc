@@ -26,7 +26,7 @@ class Runner {
         var moved = false;
         while (running() && !_paused && duration() > 0 && now - _endAt >= 0) {
             var seconds = duration() / 1000;
-            if (isWork(_index)) {
+            if (Workout.isWork(_steps[_index])) {
                 _log[ref(_index)] = { "seconds" => seconds };
             }
             _index++;
@@ -36,17 +36,20 @@ class Runner {
         return moved;
     }
 
-    function finishStep(now as Number) as Void {
+    // True when that was a max step: its reps are still to be asked.
+    function finishStep(now as Number) as Boolean {
         if (!running()) {
-            return;
+            return false;
         }
-        if (isWork(_index)) {
+        var max = false;
+        if (Workout.isWork(_steps[_index])) {
             if (duration() > 0) {
                 _log[ref(_index)] = { "seconds" => (duration() - remainingMs(now)) / 1000 };
             } else {
                 var value = reps(_index);
                 if (value == null) {
                     var target = _steps[_index]["reps"] as Number or Long or Null;
+                    max = target == null;
                     value = target == null ? 0 : target.toNumber();
                 }
                 _log[ref(_index)] = { "reps" => value };
@@ -55,13 +58,14 @@ class Runner {
         }
         _index++;
         enter(now);
+        return max;
     }
 
     function skip(now as Number) as Void {
         if (!running()) {
             return;
         }
-        if (isWork(_index)) {
+        if (Workout.isWork(_steps[_index])) {
             _log.remove(ref(_index));
             if (_lastWork == _index) {
                 _lastWork = null;
@@ -123,7 +127,7 @@ class Runner {
     }
 
     function reps(i as Number) as Number? {
-        if (!isWork(i)) {
+        if (!Workout.isWork(_steps[i])) {
             return null;
         }
         var entry = _log[ref(i)] as Dictionary?;
@@ -159,10 +163,6 @@ class Runner {
     private function duration() as Number {
         var seconds = _steps[_index]["seconds"] as Number or Long or Null;
         return seconds == null ? 0 : seconds.toNumber() * 1000;
-    }
-
-    private function isWork(i as Number) as Boolean {
-        return "work".equals(_steps[i]["kind"] as Object?);
     }
 
     private function ref(i as Number) as String {

@@ -3,10 +3,12 @@ import Toybox.Lang;
 // The workout from the server, checked against docs/FORMAT.md. Only use a dictionary that parse() accepted.
 module Workout {
 
-    // Ok: { :ok => true, :workout => Dictionary }   Error: { :ok => false, :error => String }
-    function parse(data as Dictionary?) as Dictionary {
-        var error = check(data);
-        return error == null ? { :ok => true, :workout => data } : { :ok => false, :error => error };
+    function steps(w as Dictionary) as Array<Dictionary> {
+        return w["steps"] as Array<Dictionary>;
+    }
+
+    function isWork(step as Dictionary) as Boolean {
+        return "work".equals(step["kind"] as Object?);
     }
 
     function sportOf(w as Dictionary) as String {
@@ -18,10 +20,10 @@ module Workout {
     }
 
     function workSteps(w as Dictionary) as Number {
-        var steps = w["steps"] as Array<Dictionary>;
+        var all = steps(w);
         var count = 0;
-        for (var i = 0; i < steps.size(); i++) {
-            if ("work".equals(steps[i]["kind"] as Object?)) {
+        for (var i = 0; i < all.size(); i++) {
+            if (isWork(all[i])) {
                 count++;
             }
         }
@@ -30,26 +32,35 @@ module Workout {
 
     // Rest and timed seconds, plus 40 for each reps or max step.
     function estimateSeconds(w as Dictionary) as Number {
-        var steps = w["steps"] as Array<Dictionary>;
+        var all = steps(w);
         var total = 0;
-        for (var i = 0; i < steps.size(); i++) {
-            var seconds = steps[i]["seconds"] as Number or Long or Null;
+        for (var i = 0; i < all.size(); i++) {
+            var seconds = all[i]["seconds"] as Number or Long or Null;
             total += seconds == null ? 40 : seconds.toNumber();
         }
         return total;
     }
 
-    // The first problem, or null when the workout is valid.
+    // What to show for a workout that can't run (FORMAT.md), null when it is valid.
+    // Only use a dictionary that passed.
+    function problem(data as Dictionary?) as String? {
+        var format = data == null ? null : data["format"] as Object?;
+        // A newer format may break every other rule: say "update" before checking them.
+        if (isInt(format, 2, 2147483647)) {
+            return "Update just-train";
+        }
+        var error = check(data);
+        return error == null ? null : "Invalid workout: " + error;
+    }
+
+    // The first broken rule.
     function check(data as Dictionary?) as String? {
         if (data == null) {
             return "no data";
         }
         var format = data["format"] as Object?;
-        if (!isInt(format, 1, 2147483647)) {
+        if (!isInt(format, 1, 1)) {
             return "format";
-        }
-        if ((format as Number) != 1) {
-            return "format " + format + ": update just-train";
         }
         if (!isText(data["id"] as Object?, 64)) {
             return "id";

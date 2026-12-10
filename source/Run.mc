@@ -8,25 +8,8 @@ import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Global so the app can save it on exit.
-var session as ActivityRecording.Session?;
 // The workout being run, or the last one run.
 var run as RunState?;
-
-function endSession(save as Boolean) as Void {
-    var s = $.session;
-    if (s != null) {
-        if (s.isRecording()) {
-            s.stop();
-        }
-        if (save) {
-            s.save();
-        } else {
-            s.discard();
-        }
-        $.session = null;
-    }
-}
 
 // The activity type recorded for Workout.sportOf().
 function activitySport(sport as String) as [Activity.Sport, Activity.SubSport] {
@@ -52,9 +35,9 @@ function startWorkout(workout as Dictionary) as Void {
     }
     var type = activitySport(Workout.sportOf(workout));
     var s = ActivityRecording.createSession({ :name => name, :sport => type[0], :subSport => type[1] });
-    $.session = s;
-    s.start();
     var r = new RunState(workout);
+    r.session = s;
+    s.start();
     $.run = r;
     r.timer.start(r.method(:tick), 1000, true);
     var view = new RunView();
@@ -72,6 +55,7 @@ function finishWorkout() as Void {
 class RunState {
 
     var workout as Dictionary;
+    var session as ActivityRecording.Session? = null;
     var runner as Runner;
     var startedAt as Time.Moment;
     // Here and not in a view: it keeps running under the ring editor.
@@ -91,12 +75,12 @@ class RunState {
         workout = w;
         startedAt = Time.now();
         _startTimer = System.getTimer();
-        runner = new Runner(w["steps"] as Array<Dictionary>);
+        runner = new Runner(Workout.steps(w));
         runner.start(_startTimer);
     }
 
     function step(i as Number) as Dictionary {
-        return (workout["steps"] as Array<Dictionary>)[i];
+        return Workout.steps(workout)[i];
     }
 
     // Recorded time: pauses excluded.
@@ -138,9 +122,7 @@ class RunState {
     // START on the run screen.
     function finishStep() as Void {
         var i = runner.index();
-        var s = step(i);
-        var max = "work".equals(s["kind"] as Object?) && s["reps"] == null && s["seconds"] == null;
-        runner.finishStep(System.getTimer());
+        var max = runner.finishStep(System.getTimer());
         lap();
         if (max) {
             openRing(i);
@@ -177,7 +159,7 @@ class RunState {
         var now = System.getTimer();
         _pausedAt = now;
         runner.pause(now);
-        var s = $.session;
+        var s = session;
         if (s != null) {
             s.stop();
         }
@@ -192,7 +174,7 @@ class RunState {
         _pausedMs += now - at;
         _pausedAt = null;
         runner.resume(now);
-        var s = $.session;
+        var s = session;
         if (s != null) {
             s.start();
         }
@@ -202,8 +184,8 @@ class RunState {
     function save(rpe as Number?) as Void {
         done = true;
         timer.stop();
-        $.endSession(true);
-        Pending.add(workout["id"] as String, Result.build(workout["steps"] as Array<Dictionary>,
+        endSession(true);
+        Pending.add(workout["id"] as String, Result.build(Workout.steps(workout),
             runner.log(), startedAt, Time.now(), rpe));
         Application.Storage.deleteValue(Keys.WORKOUT);
     }
@@ -211,7 +193,7 @@ class RunState {
     function discard() as Void {
         done = true;
         timer.stop();
-        $.endSession(false);
+        endSession(false);
         // Popping inside a Confirmation's response is unreliable: leave once it has closed.
         timer.start(method(:leave), 100, false);
     }
@@ -221,9 +203,25 @@ class RunState {
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
 
+    // Ends the Garmin recording.
+    function endSession(save as Boolean) as Void {
+        var s = session;
+        if (s != null) {
+            if (s.isRecording()) {
+                s.stop();
+            }
+            if (save) {
+                s.save();
+            } else {
+                s.discard();
+            }
+            session = null;
+        }
+    }
+
     // No empty lap after the last step.
     private function lap() as Void {
-        var s = $.session;
+        var s = session;
         if (s != null && !runner.finished()) {
             s.addLap();
         }

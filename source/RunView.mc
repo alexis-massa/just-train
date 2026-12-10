@@ -34,7 +34,7 @@ class RunView extends WatchUi.View {
         var left = r.runner.remainingMs(System.getTimer());
         // Rounded up, so 0:00 is never shown while time is left.
         var countdown = formatDuration(left + 999);
-        if ("rest".equals(step["kind"] as Object?)) {
+        if (!Workout.isWork(step)) {
             drawRest(dc, r, countdown);
             return;
         }
@@ -76,9 +76,9 @@ class RunView extends WatchUi.View {
     private function drawRest(dc as Dc, r as RunState, countdown as String) as Void {
         drawLine(dc, 15, "REST", Graphics.FONT_MEDIUM, 60);
         drawLine(dc, 40, countdown, Graphics.FONT_NUMBER_HOT, 90);
-        var steps = r.workout["steps"] as Array<Dictionary>;
+        var steps = Workout.steps(r.workout);
         for (var i = r.runner.index() + 1; i < steps.size(); i++) {
-            if ("work".equals(steps[i]["kind"] as Object?)) {
+            if (Workout.isWork(steps[i])) {
                 var set = setText(steps[i]);
                 drawLine(dc, 62, "Next: " + (steps[i]["name"] as String) + (set != null ? " · " + set : ""), Graphics.FONT_XTINY, 85);
                 break;
@@ -117,7 +117,7 @@ class RunDelegate extends WatchUi.BehaviorDelegate {
             return true;
         }
         var last = r.runner.lastWork();
-        if (last != null && "rest".equals(r.step(r.runner.index())["kind"] as Object?)
+        if (last != null && !Workout.isWork(r.step(r.runner.index()))
                 && event.getCoordinates()[1] >= System.getDeviceSettings().screenHeight * 2 / 3) {
             r.openRing(last);
         }

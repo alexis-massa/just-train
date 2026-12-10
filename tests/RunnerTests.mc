@@ -61,13 +61,13 @@ module RunnerTests {
         var runner = started([reps("a", 12), reps("b", null)]);
         Test.assertEqual(runner.remainingMs(2000), 0);
         Test.assert(!runner.tick(999999));
-        runner.finishStep(2000);
+        Test.assert(!runner.finishStep(2000));
         Test.assertEqual(runner.reps(0) as Number, 12);
         Test.assertEqual(runner.lastWork() as Number, 0);
         runner.setReps(0, 10);
         runner.setReps(1, 10); // not done yet: ignored
         Test.assert(runner.reps(1) == null);
-        runner.finishStep(3000);
+        Test.assert(runner.finishStep(3000)); // max: ask the reps
         Test.assertEqual(runner.reps(1) as Number, 0);
         Test.assertEqual(runner.lastWork() as Number, 1);
         runner.setReps(1, 1000);

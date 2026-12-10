@@ -34,7 +34,9 @@ module Api {
                 :method => Communications.HTTP_REQUEST_METHOD_POST,
                 :headers => { "Authorization" => "Bearer " + (s["token"] as String), "Accept" => "application/json",
                               "Content-Type" => Communications.REQUEST_CONTENT_TYPE_JSON },
-                :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+                // Only the status matters, and a 2xx or 409 may have no JSON body: asking for
+                // JSON would turn it into an error and resend the result forever.
+                :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_TEXT_PLAIN
             }, request.method(:onResponse));
     }
 }

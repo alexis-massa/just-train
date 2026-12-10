@@ -28,15 +28,12 @@ module WorkoutTests {
     }
 
     function fails(data as Dictionary?, error as String) as Void {
-        var result = Workout.parse(data);
-        Test.assert(!(result[:ok] as Boolean));
-        Test.assertEqual(result[:error] as String, error);
+        var expected = error.equals("Update just-train") ? error : "Invalid workout: " + error;
+        Test.assertEqual(Workout.problem(data) as String, expected);
     }
 
     function passes(data as Dictionary) as Void {
-        var result = Workout.parse(data);
-        Test.assert(result[:ok] as Boolean);
-        Test.assert((result[:workout] as Dictionary) == data);
+        Test.assert(Workout.problem(data) == null);
     }
 
     (:test)
@@ -55,7 +52,7 @@ module WorkoutTests {
 
     (:test)
     function asksForUpdate(logger as Logger) as Boolean {
-        fails(with(workout([{ "kind" => "work", "ref" => "a", "name" => "A" }]), "format", 2), "format 2: update just-train");
+        fails(with(workout([{ "kind" => "work", "ref" => "a", "name" => "A" }]), "format", 2), "Update just-train");
         return true;
     }
 
