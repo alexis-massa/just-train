@@ -9,6 +9,7 @@ class JustTrainApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new ReadyView()];
+        var view = new ReadyView();
+        return [view, new ReadyDelegate(view)];
     }
 }
