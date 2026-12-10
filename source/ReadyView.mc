@@ -2,6 +2,9 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+// Shown instead of the workout when the view comes back.
+var readyMessage as String?;
+
 class ReadyView extends WatchUi.View {
 
     private var _screen as Dictionary = {};
@@ -32,6 +35,14 @@ class ReadyView extends WatchUi.View {
         _fetching = false;
         _screen = Ready.answer(code, data);
         WatchUi.requestUpdate();
+    }
+
+    function onShow() as Void {
+        var message = $.readyMessage;
+        if (message != null) {
+            _screen = { :message => message };
+            $.readyMessage = null;
+        }
     }
 
     // The workout on screen, null when a message is shown.

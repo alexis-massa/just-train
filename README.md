@@ -12,9 +12,15 @@ your server.
 
 ## On the watch
 
-- Open the app: it shows the next workout. Press **START** (top button) to begin it. *The run screens are not
-  built yet.*
-- **Tap** the screen to fetch again, press **BACK** to leave.
+- Open the app: it shows the next workout. Press **START** (top button) to begin it. A Garmin activity is
+  recorded until the last step, then saved.
+- During a set, press **START** when it is done (it also ends a timed hold early). Rests count down by
+  themselves and vibrate. After a max set, enter your reps on the ring of digits and tap the centre.
+- Did fewer reps than the target? During the rest, tap **reps ✎** at the bottom and enter the number
+  (**BACK** keeps the old one).
+- **BACK** during a workout pauses it: *Resume*, *Skip step*, *Previous step*, *Finish now* or *Discard*.
+  *The summary and sending the result are not built yet.*
+- On the first screen, **tap** to fetch again, press **BACK** to leave.
 - Without a connection it shows the saved copy, marked *Offline · saved copy*.
 
 ## Works with any server
