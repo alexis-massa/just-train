@@ -1,0 +1,6 @@
+<strings>
+    <string id="AppName">just-train</string>
+    <string id="ServerTitle">Server</string>
+    <string id="ServerPrompt">Base URL, e.g. https://example.org/api/watch</string>
+    <string id="TokenTitle">Token</string>
+</strings>

@@ -1,0 +1,5 @@
+<properties>
+    <!-- Set from the phone (Garmin Connect / Connect IQ app settings) or the simulator's App Settings Editor. -->
+    <property id="server" type="string"></property>
+    <property id="token" type="string"></property>
+</properties>

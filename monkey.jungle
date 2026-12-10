@@ -1,0 +1,3 @@
+project.manifest = manifest.xml
+# tests/ only holds (:test) code, which the compiler strips from release builds
+base.sourcePath = source;tests

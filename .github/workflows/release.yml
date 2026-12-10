@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # shortcut: throwaway signing key per release, fine for sideloading; the Connect IQ Store needs one fixed key (repo secret).
+      - name: Build just-train.prg
+        run: |
+          openssl genrsa -out key.pem 4096
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in key.pem -out key.der -nocrypt
+          docker run --rm -v "$PWD":/app -w /app --entrypoint monkeyc ghcr.io/matco/connectiq-tester:latest \
+            -d venu -f monkey.jungle -y key.der -o bin/just-train.prg -l 3 -r
+      - name: Attach to release
+        run: gh release upload "$GITHUB_REF_NAME" bin/just-train.prg
+        env:
+          GH_TOKEN: ${{ github.token }}
