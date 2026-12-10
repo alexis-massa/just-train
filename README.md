@@ -13,13 +13,17 @@ your server.
 ## On the watch
 
 - Open the app: it shows the next workout. Press **START** (top button) to begin it. A Garmin activity is
-  recorded until the last step, then saved.
+  recorded while you train.
 - During a set, press **START** when it is done (it also ends a timed hold early). Rests count down by
   themselves and vibrate. After a max set, enter your reps on the ring of digits and tap the centre.
 - Did fewer reps than the target? During the rest, tap **reps ✎** at the bottom and enter the number
   (**BACK** keeps the old one).
 - **BACK** during a workout pauses it: *Resume*, *Skip step*, *Previous step*, *Finish now* or *Discard*.
-  *The summary and sending the result are not built yet.*
+- After the last step (or *Finish now*) a summary shows the time, sets done and average heart rate. Tap
+  **reps ✎** to fix the last set, press **BACK** to return to the workout, or **START** to continue.
+- Say how hard it was (1–10, or *Skip*). The activity is saved and the result is sent to your server.
+- Without a connection the result is kept and sent the next time you open the app: the first screen says
+  *1 result waiting to send*. If you close the app mid-workout, what you did is saved and sent the same way.
 - On the first screen, **tap** to fetch again, press **BACK** to leave.
 - Without a connection it shows the saved copy, marked *Offline · saved copy*.
 

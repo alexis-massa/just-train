@@ -44,7 +44,7 @@ class RingView extends WatchUi.View {
         var name = cut(dc, step["name"] as String, Graphics.FONT_XTINY, width - dc.getTextWidthInPixels(suffix, Graphics.FONT_XTINY));
         dc.drawText(cx, dc.getHeight() * 22 / 100, Graphics.FONT_XTINY, name + suffix, center);
         var runner = run.runner;
-        if (!runner.finished() && "rest".equals(run.step(runner.index())["kind"] as Object?)) {
+        if (!runner.paused() && !runner.finished() && "rest".equals(run.step(runner.index())["kind"] as Object?)) {
             dc.drawText(cx, dc.getHeight() * 29 / 100, Graphics.FONT_XTINY,
                 "Rest " + formatDuration(runner.remainingMs(System.getTimer()) + 999), center);
         }

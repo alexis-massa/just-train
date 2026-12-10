@@ -1,23 +1,27 @@
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Shown instead of the workout when the view comes back.
-var readyMessage as String?;
+// Id of the workout just saved, for the view to send when it comes back.
+var savedId as String?;
 
 class ReadyView extends WatchUi.View {
 
     private var _screen as Dictionary = {};
-    private var _fetching as Boolean = false;
+    private var _syncing as Boolean = false;
+    private var _again as Boolean = false;
+    private var _saved as String? = null;
+    private var _notice as String? = null;
 
     function initialize() {
         View.initialize();
         fetch();
     }
 
-    // Shows the saved copy (or "Fetching") until the server answers.
+    // Sends what is waiting, then fetches. Shows the saved copy (or "Fetching") until the server answers.
     function fetch() as Void {
-        if (_fetching) {
+        if (_syncing) {
             return;
         }
         if (Api.settings() == null) {
@@ -25,24 +29,53 @@ class ReadyView extends WatchUi.View {
         } else {
             var saved = Ready.copy();
             _screen = saved != null ? { :workout => saved, :offline => false } : { :message => "Fetching workout…" };
-            _fetching = true;
-            Api.fetchWorkout(method(:onWorkout));
+            _syncing = true;
+            Pending.flush(method(:onFlushed));
         }
+        WatchUi.requestUpdate();
+    }
+
+    function onFlushed() as Void {
+        var saved = _saved;
+        if (saved != null) {
+            _notice = Pending.holds(saved) ? "Saved · will send later" : "Saved · sent";
+            _saved = null;
+        }
+        if (Application.Storage.getValue(Keys.DROPPED) != null) {
+            Application.Storage.deleteValue(Keys.DROPPED);
+            _notice = "A result was dropped: the workout was deleted";
+        }
+        Api.fetchWorkout(method(:onWorkout));
         WatchUi.requestUpdate();
     }
 
     function onWorkout(code as Number, data as Dictionary?) as Void {
-        _fetching = false;
+        _syncing = false;
         _screen = Ready.answer(code, data);
+        if (_again) {
+            _again = false;
+            fetch();
+        }
         WatchUi.requestUpdate();
     }
 
     function onShow() as Void {
-        var message = $.readyMessage;
-        if (message != null) {
-            _screen = { :message => message };
-            $.readyMessage = null;
+        var id = $.savedId;
+        if (id == null) {
+            return;
         }
+        $.savedId = null;
+        _saved = id;
+        _notice = "Saved · sending…";
+        // A fetch from before the run may still be out: sync again after it.
+        _again = _syncing;
+        fetch();
+    }
+
+    // A tap: the notice has been read.
+    function refresh() as Void {
+        _notice = null;
+        fetch();
     }
 
     // The workout on screen, null when a message is shown.
@@ -54,6 +87,17 @@ class ReadyView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
         var w = workout();
+        var offline = w != null && _screen[:offline] as Boolean;
+        var top = _notice != null ? _notice : (offline ? "Offline · saved copy" : null);
+        var waiting = Pending.list().size();
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        if (top != null) {
+            drawFitted(dc, 14, top, Graphics.FONT_XTINY, 60);
+        }
+        if (waiting > 0) {
+            drawFitted(dc, 89, waiting + (waiting == 1 ? " result" : " results") + " waiting to send", Graphics.FONT_XTINY, 30);
+        }
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (w == null) {
             drawFitted(dc, 50, _screen[:message] as String, Graphics.FONT_SMALL, 200);
             return;
@@ -61,11 +105,7 @@ class ReadyView extends WatchUi.View {
         drawFitted(dc, 30, w["name"] as String, Graphics.FONT_MEDIUM, 60);
         drawFitted(dc, 47, Ready.summary(w), Graphics.FONT_SMALL, 80);
         drawFitted(dc, 64, Ready.firstExercise(w), Graphics.FONT_SMALL, 40);
-        drawFitted(dc, 83, "Press START", Graphics.FONT_SMALL, 40);
-        if (_screen[:offline] as Boolean) {
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-            drawFitted(dc, 14, "Offline · saved copy", Graphics.FONT_XTINY, 40);
-        }
+        drawFitted(dc, 78, "Press START", Graphics.FONT_SMALL, 40);
     }
 
     // Centred at percentY of the screen height, wrapped and cut to stay inside the round screen.
@@ -97,7 +137,7 @@ class ReadyDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onTap(event as WatchUi.ClickEvent) as Boolean {
-        _view.fetch();
+        _view.refresh();
         return true;
     }
 }

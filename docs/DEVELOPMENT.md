@@ -116,15 +116,17 @@ and **do not commit them**.
 | `source/JustTrainApp.mc` | App entry |
 | `source/ReadyView.mc` | First screen: the next workout, ready to start |
 | `source/Ready.mc` | What that screen shows for each server answer, and the saved copy |
-| `source/Api.mc` | Settings and the web request |
+| `source/Api.mc` | Settings and the web requests |
 | `source/Keys.mc` | `Application.Storage` keys |
 | `source/Run.mc` | `startWorkout`, `finishWorkout`, the run state `$.run` and the Garmin recording |
 | `source/RunView.mc` | Run screens and the BACK menu |
 | `source/RingView.mc` | Ring-of-digits reps editor |
+| `source/SummaryView.mc` | Summary and "How hard?" at the end |
+| `source/Pending.mc` | Results waiting to be sent |
 | `source/Runner.mc` | The clock and log of a running workout |
 | `source/RingInput.mc` | The editor's number and tap zones |
 | `source/Result.mc` | The result sent back |
-| `source/Format.mc` | Small text helpers (`formatDuration`, `setText`, `cut`) |
+| `source/Format.mc` | Small text helpers (`formatDuration`, `setText`, `cut`, `drawLine`) |
 | `source/Workout.mc` | Parses and checks a workout from the server |
 | `resources/settings/` | The `server` and `token` settings |
 | `tests/Tests.mc` | Unit tests (`(:test)` functions, stripped from release builds) |

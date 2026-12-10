@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.ActivityRecording;
+import Toybox.Application;
 import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.System;
@@ -60,12 +61,12 @@ function startWorkout(workout as Dictionary) as Void {
     WatchUi.pushView(view, new RunDelegate(), WatchUi.SLIDE_LEFT);
 }
 
-// Call with RunView on top.
+// Call with RunView on top. Nothing is saved yet: BACK on the summary returns to the run.
 function finishWorkout() as Void {
-    ($.run as RunState).timer.stop();
-    $.endSession(true);
-    $.readyMessage = "Saved";
-    WatchUi.popView(WatchUi.SLIDE_RIGHT);
+    var r = $.run as RunState;
+    r.pause();
+    r.finishing = true;
+    WatchUi.pushView(new SummaryView(), new SummaryDelegate(), WatchUi.SLIDE_LEFT);
 }
 
 class RunState {
@@ -76,12 +77,15 @@ class RunState {
     // Here and not in a view: it keeps running under the ring editor.
     var timer as Timer.Timer = new Timer.Timer();
     var ringOpen as Boolean = false;
+    // The summary is up.
+    var finishing as Boolean = false;
+    // Saved or discarded.
+    var done as Boolean = false;
 
     private var _startTimer as Number;
     private var _pausedAt as Number? = null;
     private var _pausedMs as Number = 0;
     private var _warned as Boolean = false;
-    private var _discarded as Boolean = false;
 
     function initialize(w as Dictionary) {
         workout = w;
@@ -102,6 +106,9 @@ class RunState {
     }
 
     function tick() as Void {
+        if (finishing || done) {
+            return;
+        }
         var now = System.getTimer();
         if (runner.tick(now)) {
             vibrate(75, 400);
@@ -158,7 +165,7 @@ class RunState {
     function closeRing() as Void {
         ringOpen = false;
         WatchUi.popView(WatchUi.SLIDE_DOWN);
-        if (runner.finished()) {
+        if (runner.finished() && !finishing) {
             finishWorkout();
         }
     }
@@ -178,7 +185,7 @@ class RunState {
 
     function resume() as Void {
         var at = _pausedAt;
-        if (at == null || _discarded) {
+        if (at == null || finishing || done) {
             return;
         }
         var now = System.getTimer();
@@ -191,8 +198,18 @@ class RunState {
         }
     }
 
+    // Saves the activity and queues the result: nothing done is lost if it can't be sent now.
+    function save(rpe as Number?) as Void {
+        done = true;
+        timer.stop();
+        $.endSession(true);
+        Pending.add(workout["id"] as String, Result.build(workout["steps"] as Array<Dictionary>,
+            runner.log(), startedAt, Time.now(), rpe));
+        Application.Storage.deleteValue(Keys.WORKOUT);
+    }
+
     function discard() as Void {
-        _discarded = true;
+        done = true;
         timer.stop();
         $.endSession(false);
         // Popping inside a Confirmation's response is unreliable: leave once it has closed.
