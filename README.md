@@ -10,6 +10,13 @@ your server.
 > **Status: in development.** Built for the original Garmin **Venu**. Nothing to install yet: see the
 > [issues](https://github.com/alexis-massa/just-train/issues).
 
+## On the watch
+
+- Open the app: it shows the next workout. Press **START** (top button) to begin it. *The run screens are not
+  built yet.*
+- **Tap** the screen to fetch again, press **BACK** to leave.
+- Without a connection it shows the saved copy, marked *Offline · saved copy*.
+
 ## Works with any server
 
 just-train is not tied to one app. Anything that serves the small JSON format in

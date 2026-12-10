@@ -114,7 +114,11 @@ and **do not commit them**.
 | Path | What |
 |------|------|
 | `source/JustTrainApp.mc` | App entry |
-| `source/ReadyView.mc` | First screen (placeholder until the fetch issue) |
+| `source/ReadyView.mc` | First screen: the next workout, ready to start |
+| `source/Ready.mc` | What that screen shows for each server answer, and the saved copy |
+| `source/Api.mc` | Settings and the web request |
+| `source/Keys.mc` | `Application.Storage` keys |
+| `source/Run.mc` | `startWorkout` (placeholder until the run screens issue) |
 | `source/Format.mc` | Small text helpers (`formatDuration`) |
 | `source/Workout.mc` | Parses and checks a workout from the server |
 | `resources/settings/` | The `server` and `token` settings |
