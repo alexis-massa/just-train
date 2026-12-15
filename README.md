@@ -24,6 +24,10 @@ your server.
 - Say how hard it was (1–10, or *Skip*). The activity is saved and the result is sent to your server.
 - Without a connection the result is kept and sent the next time you open the app: the first screen says
   *1 result waiting to send*. If you close the app mid-workout, what you did is saved and sent the same way.
+- **Free session:** no workout, just train. Swipe up on the first screen (or press **START** when no workout
+  is loaded): it records a Garmin strength activity and shows the time, heart rate (now, average, max),
+  calories and the clock. **START** pauses and resumes; **BACK** opens *Resume*, *Save* or *Discard*.
+  Nothing is sent to your server, and no reps are asked. Closing the app mid-session saves it.
 - On the first screen, **tap** to fetch again, press **BACK** to leave.
 - Without a connection it shows the saved copy, marked *Offline · saved copy*.
 
