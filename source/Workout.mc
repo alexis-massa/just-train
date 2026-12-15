@@ -77,8 +77,8 @@ module Workout {
         if (!(steps instanceof Array) || steps.size() == 0) {
             return "no steps";
         }
-        if (steps.size() > 150) {
-            return "over 150 steps";
+        if (steps.size() > 300) {
+            return "over 300 steps";
         }
         var refs = {} as Dictionary<String, Boolean>;
         for (var i = 0; i < steps.size(); i++) {

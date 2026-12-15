@@ -24,7 +24,7 @@ Every request carries `Authorization: Bearer <token>` and `Accept: application/j
 | 401 | any | shows "Token refused: check the settings" |
 | other, or no connection | any | keeps its copy if it has one and shows it as offline |
 
-The server keeps the body **under 16 KB**. Bigger bodies fail on the watch (Connect IQ errors -402/-403).
+The server keeps the body **under 32 KB**. Bigger bodies fail on the watch (Connect IQ errors -402/-403).
 
 ### `POST {server}/workout/{id}/result`: what was done
 
@@ -65,7 +65,7 @@ A server must answer a second identical POST with 2xx or 409, never by saving tw
 | `id`     | string | yes | 1–64 characters, opaque to the watch, echoed in the result URL. A new workout has a new `id`. |
 | `name`   | string | yes | Shown on the ready screen and used as the activity name (Garmin keeps the first 15 characters). |
 | `sport`  | string | no  | `strength` (default), `cardio` or `other`; any other value is `other`. Sets the recorded activity type. |
-| `steps`  | array  | yes | 1–150 [steps](#step), run in order. |
+| `steps`  | array  | yes | 1–300 [steps](#step), run in order. |
 
 ### Step
 

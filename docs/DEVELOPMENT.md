@@ -149,4 +149,6 @@ and **do not commit them**.
 - The session `:name` shows as the Garmin Connect title only with the "Location & Device Activity Name"
   display preference. Max 15 characters.
 - Web requests go through the Garmin Connect phone app over Bluetooth: HTTPS only, and a JSON response
-  costs about 2-3× its size in memory once parsed. Keep workouts under 16 KB.
+  costs about 2-3× its size in memory once parsed (about 450 bytes of heap per step).
+- `Application.Storage.setValue` of the saved workout copy runs out of memory (a crash, not an exception) at
+  about 600 steps / 55 KB in the simulator: hence the 300 steps / 32 KB limit.

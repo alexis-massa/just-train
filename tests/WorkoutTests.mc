@@ -87,7 +87,7 @@ module WorkoutTests {
 
     (:test)
     function rejectsTooManySteps(logger as Logger) as Boolean {
-        fails(workout(rests(151)), "over 150 steps");
+        fails(workout(rests(301)), "over 300 steps");
         return true;
     }
 
@@ -176,7 +176,7 @@ module WorkoutTests {
 
     (:test)
     function acceptsLimits(logger as Logger) as Boolean {
-        passes(workout(rests(150)));
+        passes(workout(rests(300)));
         passes(with(workout([{ "kind" => "work", "ref" => "a", "name" => "A" }]), "id", text(64)));
         passes(workout([{ "kind" => "work", "ref" => "a", "name" => "A", "reps" => 999, "note" => text(80) }]));
         passes(workout([{ "kind" => "work", "ref" => "a", "name" => "A", "seconds" => 3600 }]));
