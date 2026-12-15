@@ -120,6 +120,8 @@ and **do not commit them**.
 | `source/Keys.mc` | `Application.Storage` keys |
 | `source/Run.mc` | `startWorkout`, `finishWorkout`, the run state `$.run` and the Garmin recording |
 | `source/RunView.mc` | Run screens and the BACK menu |
+| `source/Free.mc` | `startFree` and the free session `$.free`: a Garmin recording without a workout |
+| `source/FreeView.mc` | The free session screen and its BACK menu |
 | `source/RingView.mc` | Ring-of-digits reps editor |
 | `source/SummaryView.mc` | Summary and "How hard?" at the end |
 | `source/Pending.mc` | Results waiting to be sent |

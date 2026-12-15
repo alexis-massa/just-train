@@ -101,13 +101,19 @@ class ReadyView extends WatchUi.View {
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (w == null) {
-            drawFitted(dc, 50, _screen[:message] as String, Graphics.FONT_SMALL, 200);
+            drawFitted(dc, 47, _screen[:message] as String, Graphics.FONT_SMALL, 150);
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            drawFitted(dc, 76, "START: free session", Graphics.FONT_XTINY, 30);
             return;
         }
         drawFitted(dc, 30, w["name"] as String, Graphics.FONT_MEDIUM, 60);
         drawFitted(dc, 47, Ready.summary(w), Graphics.FONT_SMALL, 80);
         drawFitted(dc, 64, Ready.firstExercise(w), Graphics.FONT_SMALL, 40);
         drawFitted(dc, 78, "Press START", Graphics.FONT_SMALL, 40);
+        if (waiting == 0) {
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            drawFitted(dc, 89, "Swipe up: free session", Graphics.FONT_XTINY, 30);
+        }
     }
 
     // Centred at percentY of the screen height, wrapped and cut to stay inside the round screen.
@@ -129,12 +135,23 @@ class ReadyDelegate extends WatchUi.BehaviorDelegate {
         _view = view;
     }
 
+    // START: the workout on screen, or a free session when there is none.
     function onKey(event as WatchUi.KeyEvent) as Boolean {
-        var w = _view.workout();
-        if (event.getKey() != WatchUi.KEY_ENTER || w == null) {
+        if (event.getKey() != WatchUi.KEY_ENTER) {
             return false;
         }
-        startWorkout(w);
+        var w = _view.workout();
+        if (w != null) {
+            startWorkout(w);
+        } else {
+            startFree();
+        }
+        return true;
+    }
+
+    // Swipe up: a free session, even with a workout on screen.
+    function onNextPage() as Boolean {
+        startFree();
         return true;
     }
 
