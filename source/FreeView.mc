@@ -20,8 +20,8 @@ class FreeView extends WatchUi.View {
         var info = Activity.getActivityInfo();
         var clock = System.getClockTime();
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        drawLine(dc, 13, f.paused() ? "PAUSED" : clock.hour + ":" + clock.min.format("%02d"), Graphics.FONT_TINY, 50);
-        drawLine(dc, 25, "Free session", Graphics.FONT_XTINY, 60);
+        drawLine(dc, 13, f.started() && f.paused() ? "PAUSED" : clock.hour + ":" + clock.min.format("%02d"), Graphics.FONT_TINY, 50);
+        drawLine(dc, 25, f.started() ? "Free session" : "Press START", Graphics.FONT_XTINY, 60);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var time = info != null && info.timerTime != null ? info.timerTime as Number : 0;
         drawLine(dc, 43, formatDuration(time), Graphics.FONT_NUMBER_HOT, 90);
@@ -51,8 +51,14 @@ class FreeDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    // Always true: BACK never leaves a session being recorded.
+    // Before START, BACK leaves; after, it never leaves a session being recorded.
     function onBack() as Boolean {
+        var f = $.free;
+        if (f != null && !f.started()) {
+            f.end(false);
+            $.free = null;
+            return false;
+        }
         var menu = new WatchUi.Menu2({ :title => "Free session" });
         menu.addItem(new WatchUi.MenuItem("Resume", null, :resume, null));
         menu.addItem(new WatchUi.MenuItem("Save", null, :save, null));
