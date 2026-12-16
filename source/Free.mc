@@ -16,35 +16,41 @@ function startFree() as Void {
 
 class FreeSession {
 
-    var session as ActivityRecording.Session;
+    // Null until the first START: nothing is recorded before.
+    var session as ActivityRecording.Session? = null;
     var timer as Timer.Timer = new Timer.Timer();
     // Saved or discarded.
     var done as Boolean = false;
-
-    function initialize() {
-        session = ActivityRecording.createSession({ :name => "Free session",
-            :sport => Activity.SPORT_TRAINING, :subSport => Activity.SUB_SPORT_STRENGTH_TRAINING });
-        session.start();
-    }
 
     function tick() as Void {
         WatchUi.requestUpdate();
     }
 
-    // A saved or discarded session can't be asked anymore, and the screen may redraw before it leaves.
-    function paused() as Boolean {
-        return done || !session.isRecording();
+    function started() as Boolean {
+        return session != null;
     }
 
-    // START.
+    // A saved or discarded session can't be asked anymore, and the screen may redraw before it leaves.
+    function paused() as Boolean {
+        var s = session;
+        return done || s == null || !s.isRecording();
+    }
+
+    // START: starts recording, then pauses and resumes.
     function togglePause() as Void {
         if (done) {
             return;
         }
-        if (session.isRecording()) {
-            session.stop();
+        var s = session;
+        if (s == null) {
+            s = ActivityRecording.createSession({ :name => "Free session",
+                :sport => Activity.SPORT_TRAINING, :subSport => Activity.SUB_SPORT_STRENGTH_TRAINING });
+            session = s;
+            s.start();
+        } else if (s.isRecording()) {
+            s.stop();
         } else {
-            session.start();
+            s.start();
         }
         vibrate(50, 150);
         WatchUi.requestUpdate();
@@ -60,13 +66,17 @@ class FreeSession {
     function end(save as Boolean) as Void {
         done = true;
         timer.stop();
-        if (session.isRecording()) {
-            session.stop();
+        var s = session;
+        if (s == null) {
+            return;
+        }
+        if (s.isRecording()) {
+            s.stop();
         }
         if (save) {
-            session.save();
+            s.save();
         } else {
-            session.discard();
+            s.discard();
         }
     }
 
